@@ -260,6 +260,7 @@ Send an email to contact@waymorphic.com.
 = 1.2.2 =
 * Change: the message about a second active copy of the plugin gets the name and the version of each copy from the plugin list of WordPress. The plugin does not use the path of the plugins folder.
 * Change: the plugin does not read the `$template` global variable of WordPress. To know if a block template made a page, it uses the `wp_is_block_theme()` and `did_filter()` functions of WordPress. The styles of a map load as before.
+* Change: the functions for a second active copy of the plugin, and the code that removes the data of the plugin, have no `function_exists()` test. The first active copy loads these functions, and all the copies use them.
 * Change: the "External service" section gives one address for the terms of use and the privacy statement of the map service: the fair use rules.
 * Upgrade: there are no steps. If version 1.1.0 or 1.2.0 is active too, see the entry of version 1.2.1.
 

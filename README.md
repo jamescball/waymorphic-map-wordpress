@@ -199,7 +199,7 @@ The CI workflow runs on each push and pull request: a PHP syntax check on PHP 7.
 
 ## Service and credit
 
-Maps come from `https://tiles.waymorphic.com`. The service is free and best effort. Keep the credit on the map: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, schema by [OpenMapTiles](https://openmaptiles.org/). See the [fair use rules](https://waymorphic.com/#fair) and the [privacy policy](https://waymorphic.com/privacy).
+Maps come from `https://tiles.waymorphic.com`. The service is free and best effort. Keep the credit on the map: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, schema by [OpenMapTiles](https://openmaptiles.org/). See the [fair use rules](https://waymorphic.com/#fair): they are the terms of use of the service and have its privacy statement ("No tracking").
 
 ## Contact
 

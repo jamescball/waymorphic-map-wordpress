@@ -81,7 +81,7 @@ if ( ! function_exists( 'waymorphic_map_copies_to_remove' ) ) {
 	 * @return array<int,array<string,string>> For each copy: file (as plugin_basename() gives it), name and version.
 	 */
 	function waymorphic_map_copies_to_remove() {
-		if ( ! defined( 'WAYMORPHIC_MAP_FILE' ) || ! function_exists( 'is_plugin_active' ) || ! function_exists( 'get_plugin_data' ) ) {
+		if ( ! defined( 'WAYMORPHIC_MAP_FILE' ) || ! function_exists( 'is_plugin_active' ) || ! function_exists( 'get_plugins' ) ) {
 			return array();
 		}
 
@@ -94,15 +94,27 @@ if ( ! function_exists( 'waymorphic_map_copies_to_remove' ) ) {
 			array( 'wp-free-maps/wp-free-maps.php', 'free-maps-waymorphic-map/free-maps-waymorphic-map.php' )
 		);
 
-		$copies = array();
+		// The copies that are active. One copy is the usual condition: there is nothing more to do.
+		$active = array();
 		foreach ( array_unique( $files ) as $file ) {
-			$path = WP_PLUGIN_DIR . '/' . $file;
-			if ( is_plugin_active( $file ) && is_readable( $path ) ) {
-				$data     = get_plugin_data( $path, false, false );
+			if ( is_plugin_active( $file ) ) {
+				$active[] = $file;
+			}
+		}
+		if ( count( $active ) < 2 ) {
+			return array();
+		}
+
+		// The name and the version of each copy, from the list of the plugins that WordPress
+		// has. A copy that is not in the list has no file: WordPress does not load it.
+		$plugins = get_plugins();
+		$copies  = array();
+		foreach ( $active as $file ) {
+			if ( isset( $plugins[ $file ]['Name'], $plugins[ $file ]['Version'] ) ) {
 				$copies[] = array(
 					'file'    => $file,
-					'name'    => $data['Name'],
-					'version' => $data['Version'],
+					'name'    => $plugins[ $file ]['Name'],
+					'version' => $plugins[ $file ]['Version'],
 				);
 			}
 		}

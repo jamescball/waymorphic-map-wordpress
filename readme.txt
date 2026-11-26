@@ -4,7 +4,7 @@ Tags: map, openstreetmap, maps, maplibre, location
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -144,7 +144,7 @@ The directions link (`directions`) is a link to the map service that you select 
 
 The plugin sends nothing to these sites. The visitor goes there only with a click on the link, and the link has the position of the marker. The `waymorphic_map_directions_services` filter changes the list of the services.
 
-The server has no accounts, no cookies and no analytics. The terms of use of the service are its [fair use rules](https://waymorphic.com/#fair). Its privacy policy is at [waymorphic.com/privacy](https://waymorphic.com/privacy). The service is free and best effort: there is no uptime guarantee. If you run your own Waymorphic Map server, you can set its URL in Settings > Waymorphic Map.
+The terms of use of the service are its [fair use rules](https://waymorphic.com/#fair). The same rules have the privacy statement of the service ("No tracking"): the server has no accounts, no cookies and no analytics, and it keeps the usual access logs for a short time to operate the service. The service is free and best effort: there is no uptime guarantee. If you run your own Waymorphic Map server, you can set its URL in Settings > Waymorphic Map.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, with the [OpenMapTiles](https://openmaptiles.org/) schema. The credit in the corner of each map is a licence requirement. Do not remove it.
 
@@ -257,6 +257,12 @@ Send an email to contact@waymorphic.com.
 
 == Changelog ==
 
+= 1.2.2 =
+* Change: the message about a second active copy of the plugin gets the name and the version of each copy from the plugin list of WordPress. The plugin does not use the path of the plugins folder.
+* Change: the plugin does not read the `$template` global variable of WordPress. To know if a block template makes a page, it looks at the files that PHP loaded. The styles of a map load as before.
+* Change: the "External service" section gives one address for the terms of use and the privacy statement of the map service: the fair use rules.
+* Upgrade: there are no steps. If version 1.1.0 or 1.2.0 is active too, see the entry of version 1.2.1.
+
 = 1.2.1 =
 * Change: the name of the plugin is now "Waymorphic Map & Custom Maps". The plugin folder, the main file and the text domain are now `waymorphic-map`. The block, the shortcodes, the settings and the maps do not change.
 * Change: the plugin does not deactivate an older version of the plugin. When an older version is active too, a message on the Plugins screen, on the Dashboard and on the settings page of the plugin tells you which version to deactivate.
@@ -329,6 +335,9 @@ Send an email to contact@waymorphic.com.
 * First release: block, shortcodes, settings page.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Changes in the code for the plugin directory of WordPress. The maps and the settings do not change. If you installed version 1.1.0 or 1.2.0 from a zip file: activate this version, then deactivate the older version and delete it.
 
 = 1.2.1 =
 The plugin has a new name, and its folder is now `waymorphic-map`. If you installed version 1.1.0 or 1.2.0 from a zip file: activate this version, then deactivate the older version and delete it. The settings and the maps stay.

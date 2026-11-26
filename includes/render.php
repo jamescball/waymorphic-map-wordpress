@@ -809,17 +809,27 @@ function waymorphic_map_content_has_map( $content, $depth = 0 ) {
  * wp_enqueue_style( 'waymorphic-map' ) before wp_head().
  */
 function waymorphic_map_enqueue_early() {
-	global $wp_query, $template;
+	global $wp_query;
 
 	// A block template makes the page before the head: the styles of a map that it shows are in time.
 	// On a page that lists posts (a blog, a category, a search), a block template shows mostly
 	// excerpts, with no map: the styles must not load for each such page. For one post or page, the
 	// styles load here: a template of PHP (a page builder) can make the page after the head. A
 	// block theme can also use a template of PHP for a list (home.php, a template of a plugin): then
-	// the list is made after the head, as in a classic theme. WordPress has the template of the
-	// request in $template. When it is not known, the type of the theme tells.
-	if ( is_string( $template ) && '' !== $template ) {
-		$blocks = wp_normalize_path( ABSPATH . WPINC . '/template-canvas.php' ) === wp_normalize_path( $template );
+	// the list is made after the head, as in a classic theme. WordPress makes the page of a block
+	// template in its file template-canvas.php. When PHP has loaded that file, a block template
+	// makes this page. When PHP cannot tell, the type of the theme tells.
+	if ( function_exists( 'get_included_files' ) ) {
+		// The path as WordPress gives it, and the real path: a folder of the site can be a link.
+		$canvas = ABSPATH . WPINC . '/template-canvas.php';
+		$canvas = array( wp_normalize_path( $canvas ), wp_normalize_path( (string) realpath( $canvas ) ) );
+		$blocks = false;
+		foreach ( get_included_files() as $file ) {
+			if ( 'template-canvas.php' === basename( $file ) && in_array( wp_normalize_path( $file ), $canvas, true ) ) {
+				$blocks = true;
+				break;
+			}
+		}
 	} else {
 		$blocks = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 	}

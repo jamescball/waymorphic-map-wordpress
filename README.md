@@ -2,7 +2,7 @@
 
 Free OpenStreetMap vector maps for WordPress sites, from [Waymorphic Map](https://waymorphic.com/). A block and a shortcode, five styles, markers with popups, shapes, a marker list and a search for the nearest markers. No API key, no account.
 
-- **Plugin directory of WordPress:** <https://wordpress.org/plugins/waymorphic-map/>. This page goes live when the review of the plugin is complete.
+- **Plugin directory of WordPress:** <https://wordpress.org/plugins/waymorphic-map/>
 - **Zip file of the latest release:** [waymorphic-map.zip](https://github.com/jamescball/waymorphic-map-wordpress/releases/latest/download/waymorphic-map.zip)
 - **Pictures and instructions on the Waymorphic site:** <https://waymorphic.com/wordpress>
 
@@ -22,7 +22,7 @@ The settings page is in [screenshot-8.png](.wordpress-org/screenshot-8.png).
 
 WordPress 6.3 or later, PHP 7.4 or later. The plugin has no account, no API key and no setup.
 
-**From the plugin directory of WordPress** (when the page of the plugin is live):
+**From the plugin directory of WordPress:**
 
 1. In the administration of your site, go to Plugins > Add New Plugin.
 2. Search for "Waymorphic Map".
@@ -192,10 +192,20 @@ assets/vendor                 MapLibre GL JS 5.21.0 (BSD 3-Clause)
 1. Set the same version in the plugin header and the `WAYMORPHIC_MAP_VERSION` constant in `waymorphic-map.php`, and in `Stable tag` in `readme.txt`. Add a changelog entry in `readme.txt`.
 2. `bin/build-zip.sh` makes `build/waymorphic-map.zip` from the last commit. The script stops if the three version numbers are different.
 3. Push a tag such as `v1.0.0`. The Release workflow builds the zip and attaches it to a GitHub release. The release notes are the changelog entry of that version in `readme.txt`. The workflow stops if the tag and the plugin version are different, or if the changelog has no entry for the version.
+4. The Release workflow then uploads the version to the plugin directory of WordPress, with `bin/deploy-svn.sh`. The plugin directory is an SVN repository: <https://plugins.svn.wordpress.org/waymorphic-map/>. One SVN commit puts the files of the zip in `trunk`, a copy of `trunk` in `tags` with the version number as its name, and the files of `.wordpress-org/` in `assets`. A version that is in `tags` already does not change. The page of the plugin shows the new version some minutes after the commit.
 
-The CI workflow runs on each push and pull request: a PHP syntax check on PHP 7.4 and 8.3, and a build of the zip, which it keeps as an artifact.
+The upload uses two secrets of the GitHub repository (Settings > Secrets and variables > Actions):
 
-`.wordpress-org/` holds the icon, banner and screenshots for the WordPress.org plugin directory. These files go in the `assets` folder of the plugin's SVN repository, not in the zip.
+- `SVN_USERNAME`: the user name on WordPress.org. Upper and lower case letters are different.
+- `SVN_PASSWORD`: the SVN password of that account. It is not the password of WordPress.org: set it in the "Account & Security" section of the profile on WordPress.org.
+
+Without the secrets, the upload job fails and the version is not in the plugin directory. Add the secrets, then run the failed job again.
+
+To upload a version from a computer that has Subversion: check out the tag of the version, then run `SVN_USERNAME=name bin/deploy-svn.sh v1.0.0` (with your user name). `svn` asks for the SVN password and does not keep it. With `DRY_RUN=1`, the script does all the steps but the commit and shows the changes.
+
+The CI workflow runs on each push and pull request: a PHP syntax check on PHP 7.4 and 8.3, a build of the zip, which it keeps as an artifact, and a test of the upload script with a local SVN repository.
+
+`.wordpress-org/` holds the icon, banner and screenshots for the WordPress.org plugin directory. The upload puts these files in the `assets` folder of the plugin's SVN repository. They are not in the zip.
 
 ## Service and credit
 

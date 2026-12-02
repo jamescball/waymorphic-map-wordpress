@@ -1,6 +1,7 @@
 name: CI
 
-# Each push and pull request: check the PHP syntax and build the plugin zip.
+# Each push and pull request: check the PHP syntax, build the plugin zip, and test the
+# upload script with a local SVN repository.
 on:
   push:
     branches:
@@ -54,3 +55,40 @@ jobs:
           name: waymorphic-map
           path: build/waymorphic-map.zip
           if-no-files-found: error
+
+  upload:
+    name: Test the upload script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Subversion
+        run: command -v svn > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q subversion; }
+
+      # A local repository with the folders that the plugin directory of WordPress gives.
+      # Nothing goes to WordPress.org.
+      - name: Upload the version to a local SVN repository
+        run: |
+          svnadmin create "$RUNNER_TEMP/repo"
+          export SVN_URL="file://$RUNNER_TEMP/repo/waymorphic-map"
+          svn mkdir --quiet --parents -m "The folders of a new plugin" "$SVN_URL/assets" "$SVN_URL/tags" "$SVN_URL/trunk"
+          version="$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '[:space:]')"
+
+          DRY_RUN=1 bin/deploy-svn.sh "v$version"
+          test "$(svn info --show-item revision "$SVN_URL")" = 1
+
+          SVN_USERNAME=test SVN_PASSWORD=test bin/deploy-svn.sh "v$version"
+          test "$(svn info --show-item revision "$SVN_URL")" = 2
+
+          # trunk and the tag have the files of the zip. assets has the files of .wordpress-org.
+          unzip -q build/waymorphic-map.zip -d "$RUNNER_TEMP/zip"
+          svn export --quiet "$SVN_URL/trunk" "$RUNNER_TEMP/trunk"
+          svn export --quiet "$SVN_URL/tags/$version" "$RUNNER_TEMP/tag"
+          svn export --quiet "$SVN_URL/assets" "$RUNNER_TEMP/assets"
+          diff -r "$RUNNER_TEMP/zip/waymorphic-map" "$RUNNER_TEMP/trunk"
+          diff -r "$RUNNER_TEMP/zip/waymorphic-map" "$RUNNER_TEMP/tag"
+          diff -r .wordpress-org "$RUNNER_TEMP/assets"
+
+          # A second upload of the same version changes nothing.
+          bin/deploy-svn.sh "v$version"
+          test "$(svn info --show-item revision "$SVN_URL")" = 2

@@ -1,6 +1,7 @@
 name: Release
 
-# A tag such as v1.0.0 makes a GitHub release with the plugin zip.
+# A tag such as v1.0.0 makes a GitHub release with the plugin zip, and uploads the version
+# to the plugin directory of WordPress.
 # The tag must be the same as the version of the plugin.
 on:
   push:
@@ -38,3 +39,32 @@ jobs:
               --title "Waymorphic Map ${GITHUB_REF_NAME#v}" \
               --notes-file build/notes.md
           fi
+
+  # The upload to the plugin directory of WordPress, which is an SVN repository. The job uses
+  # two secrets of this GitHub repository: SVN_USERNAME is the user name on WordPress.org, and
+  # SVN_PASSWORD is the SVN password of that account. A copy of this repository (a fork) does
+  # not upload.
+  wordpress-org:
+    name: Upload to the plugin directory of WordPress
+    needs: release
+    if: github.repository == 'jamescball/waymorphic-map-wordpress'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # One upload at a time.
+    concurrency: wordpress-org
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload the version
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          if [ -z "$SVN_USERNAME" ] || [ -z "$SVN_PASSWORD" ]; then
+            echo "::error::The secrets SVN_USERNAME and SVN_PASSWORD are not set. The version is not in the plugin directory of WordPress. Add the secrets, then run this job again."
+            exit 1
+          fi
+          # The runner image has no Subversion.
+          command -v svn > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q subversion; }
+          bin/deploy-svn.sh "${GITHUB_REF_NAME}"

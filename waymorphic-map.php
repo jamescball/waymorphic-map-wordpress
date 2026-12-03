@@ -3,7 +3,7 @@
  * Plugin Name:       Waymorphic Map & Custom Maps
  * Plugin URI:        https://github.com/jamescball/waymorphic-map-wordpress
  * Description:       Free OpenStreetMap vector maps for WordPress. A block and a shortcode, five map styles, markers, shapes, a marker list and a search for the nearest markers. No API key, no account.
- * Version:           1.2.1
+ * Version:           1.2.2
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            James Ball
@@ -21,20 +21,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Older versions of the plugin had other folder names, so two copies of the plugin can be
 // active at the same time: see includes/copies.php. WordPress loads these lines from each
-// active copy. The plugin does not deactivate a copy: a notice tells the administrator.
-require_once __DIR__ . '/includes/copies.php';
-register_activation_hook( __FILE__, 'waymorphic_map_activation' );
-add_action( 'admin_notices', 'waymorphic_map_copies_notice' );
-add_action( 'network_admin_notices', 'waymorphic_map_copies_notice' );
+// active copy. The first copy loads the functions of that file, and all the copies use them.
+// The plugin does not deactivate a copy: a notice tells the administrator.
+if ( ! defined( 'WAYMORPHIC_MAP_COPIES' ) ) {
+	define( 'WAYMORPHIC_MAP_COPIES', true );
+	require_once __DIR__ . '/includes/copies.php';
+	add_action( 'admin_notices', 'waymorphic_map_extra_copies_notice' );
+	add_action( 'network_admin_notices', 'waymorphic_map_extra_copies_notice' );
+}
+register_activation_hook( __FILE__, 'waymorphic_map_on_activation' );
 
 if ( defined( 'WAYMORPHIC_MAP_VERSION' ) ) {
 	// WordPress loaded a different copy of the plugin before this copy. That copy operates,
 	// and this copy stops here.
-	waymorphic_map_idle_copy( __FILE__ );
+	waymorphic_map_idle_copies( __FILE__ );
 	return;
 }
 
-define( 'WAYMORPHIC_MAP_VERSION', '1.2.1' );
+define( 'WAYMORPHIC_MAP_VERSION', '1.2.2' );
 define( 'WAYMORPHIC_MAP_MAPLIBRE_VERSION', '5.21.0' );
 define( 'WAYMORPHIC_MAP_FILE', __FILE__ );
 define( 'WAYMORPHIC_MAP_DIR', plugin_dir_path( __FILE__ ) );
